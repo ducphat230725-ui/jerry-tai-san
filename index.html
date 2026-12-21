@@ -196,6 +196,7 @@ input[type=date].inp{-webkit-appearance:none;appearance:none;display:block;width
 .lerr{background:var(--badBg);border:1px solid #F0D0CB;color:var(--bad);border-radius:12px;padding:10px 12px;font-size:13.5px}
 .lerr b{display:block}.lerr small{display:block;color:#8A4A42;margin-top:3px}
 @media print{.bar,.nav,.foot,.strip,.demo,.noprint{display:none!important}#app{padding:0;max-width:none}body{background:#fff}.ovl{position:static;background:none}.sheet{max-height:none;box-shadow:none}}
+.lsmore summary{cursor:pointer;color:var(--br2);font-weight:600;font-size:13px;padding:8px 0}
 </style>
 </head>
 <body>
@@ -500,7 +501,7 @@ function detailOv(id){
  <div class="gal" style="padding:6px 0">${(a.anhHD||[]).map((u,i)=>kt&&a.st!=='loai'?`<div class="ph"><img src="${esc(u)}" data-img="${esc(u)}" alt="" style="width:80px;height:80px"><button class="x" data-rmimg="anhHD:${a.id}:${i}" aria-label="Xóa ảnh">${ic('x',14)}</button></div>`:`<img src="${esc(u)}" data-img="${esc(u)}" alt="" style="width:80px;height:80px">`).join('')}${kt&&a.st!=='loai'?`<label class="addph" style="width:80px;height:80px;font-size:11.5px" data-pick="anhHD:${a.id}">${ic('doc',18)}<br>Ảnh hóa đơn</label>`:''}</div></div></div>
  <div class="blk"><div class="bh">${ic('clip',16)} Các lần kiểm kê</div><div class="bb">${(a.kk||[]).length?(a.kk||[]).slice().reverse().map(e=>`<div class="li"><div><b>${esc(e.ten)}</b> · ${vn(e.ngay)} <span class="kkpart" style="display:inline-flex">${kkParts(e)}</span><div class="hint">SL thực tế ${e.sl===''||e.sl==null?'?':money(e.sl)}/${money(a.sl)}${e.note?' · '+esc(e.note):''} · ${esc(e.by||'')}</div></div>${e.anh?`<img src="${esc(e.anh)}" data-img="${esc(e.anh)}" alt="">`:''}</div>`).join(''):'<div class="hint" style="padding:6px 0">Chưa kiểm kê lần nào</div>'}</div></div>
  ${a.ghiChu?`<div class="blk"><div class="bh">Ghi chú</div><div class="bb" style="padding:10px 12px;white-space:pre-wrap">${esc(a.ghiChu)}</div></div>`:''}
- <div class="blk"><div class="bh">Lịch sử</div><div class="bb">${(a.ls||[]).slice().reverse().map(l=>`<div class="li"><div>${esc(l.txt)}<div class="hint">${dtm(l.at)} · ${esc(l.by||'')}</div></div></div>`).join('')||'<div class="hint" style="padding:6px 0">—</div>'}</div></div>
+ <div class="blk"><div class="bh">Lịch sử</div><div class="bb">${lsView(a)}</div></div>
  ${kt&&a.st!=='loai'?`<button class="btn bad sm" data-act="del" data-id="${a.id}" style="align-self:center">${ic('trash',15)} Xóa hẳn (chỉ khi tạo nhầm)</button>`:''}
  </div>${kt?`<div class="foot">${a.st==='loai'?`<button class="btn" data-act="restore" data-id="${a.id}">Khôi phục (ghi giảm nhầm)</button>`:
   `<button class="btn" data-act="edit" data-id="${a.id}">${ic('edit',16)} Sửa</button>${a.st==='cho'?`<button class="btn" data-act="fine" data-id="${a.id}">${{sua:'Đã sửa xong',mat:'Đã tìm thấy'}[(a.xl||{}).lyDo]||'Vẫn dùng được'}</button>`:a.st==='sua'?`<button class="btn" data-act="fine" data-id="${a.id}">Đã sửa xong</button>`:`<button class="btn" style="font-size:13px;line-height:1.2;white-space:normal" data-act="xl" data-mode="cho" data-id="${a.id}">Báo sửa / hỏng / mất</button>`}<button class="btn honey" data-act="xl" data-mode="giam" data-id="${a.id}">Ghi giảm</button>`}</div>`:''}</div>`;
@@ -653,6 +654,9 @@ function kkOv(){
  <div class="fl"><label for="knote">Ghi chú</label><input class="inp" id="knote" value="${esc(KD.note)}" placeholder="VD: tróc sơn, cửa kêu"></div>
  <div class="row"><button class="btn grow" data-act="kksave">Lưu</button><button class="btn honey grow" data-act="kksave" data-next="1">Lưu & món tiếp ${ic('r',16)}</button></div></div></div>`;
 }
+/* Lịch sử tài sản: hiện 5 dòng mới nhất, dòng cũ hơn thu gọn trong "Xem thêm" (đủ lịch sử vẫn ở tab NHẬT KÝ) */
+const lsRow=l=>`<div class="li"><div>${esc(l.txt)}<div class="hint">${dtm(l.at)} · ${esc(l.by||'')}</div></div></div>`;
+function lsView(a){const L=(a.ls||[]).slice().sort((x,y)=>(y.at||0)-(x.at||0));if(!L.length)return '<div class="hint" style="padding:6px 0">—</div>';return L.slice(0,5).map(lsRow).join('')+(L.length>5?`<details class="lsmore"><summary>Xem thêm ${L.length-5} dòng cũ hơn</summary>${L.slice(5).map(lsRow).join('')}</details>`:'')}
 function kkOpen(id){const od=openDot(),a=R('a:'+id),e=kkOf(a,od.id);if(!isKT()){S.ov={t:'detail',id};drawOv();return}KD=e?JSON.parse(JSON.stringify(e)):{tt:'tot',sl:a.sl,anh:'',note:''};if(Number(a.sl)>1&&!KD.q){KD.q={tot:0,theo:0,sua:0,hong:0,mat:0};KD.q[KD.tt]=Number(a.sl)}if(Number(a.sl)<=1)delete KD.q;S.ov={t:'kk',id};drawOv()}
 function kkSave(next){
  const od=openDot(),a=JSON.parse(JSON.stringify(R('a:'+S.ov.id)));
